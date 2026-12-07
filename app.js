@@ -38,7 +38,7 @@ function initAuth() {
     client_id: GOOGLE_CLIENT_ID,
     scope: SCOPE,
     callback: onToken,
-    error_callback: e => toast("No se pudo iniciar sesión: " + (e.message || e.type)),
+    error_callback: e => toast("No se pudo iniciar sesión. Si tu cuenta tiene Protección Avanzada, usa el modo sin acceso.", 6000),
   });
   const saved = JSON.parse(sessionStorage.getItem("lg_token") || "null");
   if (saved && saved.exp > Date.now() + 60000) { token = saved.t; tokenExpiry = saved.exp; startApp(); }
@@ -134,7 +134,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 /* ---------------- Vistas ---------------- */
 function show(view) {
-  ["loginView", "dashView", "listView"].forEach(v => $(v).classList.toggle("hidden", v !== view));
+  ["loginView", "dashView", "listView", "gmailView"].forEach(v => $(v).classList.toggle("hidden", v !== view));
   window.scrollTo(0, 0);
 }
 
@@ -338,9 +338,28 @@ async function trashAll() {
   openList(cur.title, cur.q.replace(SAFE, ""));
 }
 
+/* ---------------- Modo sin permisos ---------------- */
+const gmailUrl = q => "https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(q);
+function gCard(c, q) {
+  return `<div class="card"><div class="icon">${c.icon || "⚠️"}</div><div class="title">${esc(c.title)}</div>
+    <div class="desc">${esc(c.desc || "")}</div><code class="tiny">${esc(q)}</code>
+    <a class="btn small primary" target="_blank" rel="noopener" href="${gmailUrl(q)}">Abrir en Gmail</a></div>`;
+}
+function showGmailMode() {
+  $("gAlerts").innerHTML = ALERTS.map(a => gCard({ icon: "⏰", title: a.title, desc: "Revísalos: o los contestas, o los borras." }, a.q)).join("");
+  $("gCards").innerHTML = CATEGORIES.map(c => gCard(c, c.q + SAFE)).join("");
+  show("gmailView");
+}
+
 /* ---------------- Eventos ---------------- */
 $("loginBtn").onclick = () => tokenClient?.requestAccessToken({ prompt: "consent" });
 $("logoutBtn").onclick = logout;
+$("noAuthBtn").onclick = showGmailMode;
+$("gBackBtn").onclick = () => show("loginView");
+$("gCustomForm").onsubmit = e => {
+  e.preventDefault();
+  const q = $("gCustomQuery").value.trim(); if (q) window.open(gmailUrl(q), "_blank", "noopener");
+};
 $("refreshBtn").onclick = loadDashboard;
 $("sendersBtn").onclick = analyzeSenders;
 $("backBtn").onclick = () => { current = null; show("dashView"); loadDashboard(); };

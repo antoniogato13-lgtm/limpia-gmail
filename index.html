@@ -29,6 +29,8 @@
       <p class="muted">Analiza tu buzón, te recomienda qué borrar y te avisa de correos olvidados.
         Todo ocurre en tu navegador: tus correos no se guardan en ningún servidor.</p>
       <button id="loginBtn" class="btn primary big">Entrar con Google</button>
+      <p><button id="noAuthBtn" class="btn">Usar sin dar acceso a mi cuenta</button></p>
+      <p class="tiny muted">Recomendado si tu cuenta tiene Protección Avanzada de Google: la app abre las búsquedas en Gmail y tú borras allí.</p>
       <p class="tiny muted">Los correos que borres van a la papelera de Gmail y puedes recuperarlos durante 30 días.</p>
       <p id="configWarn" class="warn hidden">Falta configurar el ID de cliente de Google en <code>config.js</code>.</p>
     </section>
@@ -57,6 +59,25 @@
         <button class="btn">Buscar</button>
       </form>
       <p class="tiny muted">Usa la misma sintaxis que el buscador de Gmail.</p>
+    </section>
+
+    <!-- Modo sin permisos: abre búsquedas en Gmail -->
+    <section id="gmailView" class="hidden">
+      <button id="gBackBtn" class="btn small ghost">← Inicio</button>
+      <h2 style="margin-top:12px">Limpieza guiada en Gmail</h2>
+      <div class="alert" style="margin-top:12px"><span>Cómo borrar: pulsa <b>Abrir en Gmail</b>, marca la casilla de seleccionar todo, pulsa
+        <b>"Seleccionar todas las conversaciones que coinciden con esta búsqueda"</b> y luego la papelera 🗑️. Gmail te pedirá confirmación y podrás recuperarlos 30 días.</span></div>
+      <div class="section-head"><h2>Avisos: correos que llevan mucho tiempo</h2></div>
+      <div id="gAlerts" class="cards"></div>
+      <div class="section-head"><h2>Recomendaciones para borrar</h2></div>
+      <p class="tiny muted">Las búsquedas excluyen destacados (⭐) e importantes.</p>
+      <div id="gCards" class="cards"></div>
+      <div class="section-head"><h2>Búsqueda personalizada</h2></div>
+      <form id="gCustomForm" class="row">
+        <input id="gCustomQuery" type="text" placeholder='Ej: from:tienda.com older_than:6m' autocomplete="off">
+        <button class="btn">Abrir en Gmail</button>
+      </form>
+      <p class="tiny muted">En el móvil, si se abre la app de Gmail sin la búsqueda, mantén pulsado el botón y elige "Abrir en el navegador".</p>
     </section>
 
     <!-- Lista de correos de una categoría -->
